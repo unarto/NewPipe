@@ -8,7 +8,6 @@ import android.view.View;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.evernote.android.state.State;
@@ -35,10 +34,11 @@ public class DescriptionFragment extends BaseDescriptionFragment {
     }
 
 
-    @Nullable
+    @NonNull
     @Override
     protected Description getDescription() {
-        return streamInfo.getDescription();
+        final var description = streamInfo.getDescription();
+        return description != null ? description : Description.EMPTY_DESCRIPTION;
     }
 
     @NonNull

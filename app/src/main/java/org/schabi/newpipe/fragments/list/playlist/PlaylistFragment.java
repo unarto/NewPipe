@@ -1,6 +1,5 @@
 package org.schabi.newpipe.fragments.list.playlist;
 
-import static org.schabi.newpipe.extractor.utils.Utils.isBlank;
 import static org.schabi.newpipe.ktx.ViewUtils.animate;
 import static org.schabi.newpipe.ktx.ViewUtils.animateHideRecyclerViewAllowingScrolling;
 import static org.schabi.newpipe.util.ServiceHelper.getServiceById;
@@ -58,6 +57,7 @@ import org.schabi.newpipe.util.text.TextEllipsizer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -328,11 +328,11 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
         streamCount = result.getStreamCount();
         setStreamCountAndOverallDuration(result.getRelatedItems(), !result.hasNextPage());
 
-        final Description description = result.getDescription();
-        if (description != null && description != Description.EMPTY_DESCRIPTION
-                && !isBlank(description.getContent())) {
-            final TextEllipsizer ellipsizer = new TextEllipsizer(
-                    headerBinding.playlistDescription, 5, getServiceById(result.getServiceId()));
+        final var description = Optional.ofNullable(result.getDescription())
+                .orElse(Description.EMPTY_DESCRIPTION);
+        if (!description.equals(Description.EMPTY_DESCRIPTION)) {
+            final var ellipsizer = new TextEllipsizer(headerBinding.playlistDescription, 5,
+                    getServiceById(result.getServiceId()));
             ellipsizer.setStateChangeListener(isEllipsized ->
                 headerBinding.playlistDescriptionReadMore.setText(
                         Boolean.TRUE.equals(isEllipsized) ? R.string.show_more : R.string.show_less
