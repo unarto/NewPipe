@@ -37,6 +37,7 @@ import org.schabi.newpipe.util.image.ImageStrategy;
 import org.schabi.newpipe.util.text.TextLinkifier;
 
 import java.util.List;
+import java.util.Optional;
 
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 
@@ -66,7 +67,7 @@ public abstract class BaseDescriptionFragment extends BaseFragment {
      * @return description object, if available
      */
     @NonNull
-    protected abstract Description getDescription();
+    protected abstract Optional<Description> getDescription();
 
     /**
      * Get the streaming service. Used for generating description links.
@@ -103,7 +104,7 @@ public abstract class BaseDescriptionFragment extends BaseFragment {
     protected abstract void setupMetadata(LayoutInflater inflater, LinearLayout layout);
 
     private void setupDescription() {
-        final Description description = getDescription();
+        final var description = getDescription().orElse(Description.EMPTY_DESCRIPTION);
         if (description.equals(Description.EMPTY_DESCRIPTION)) {
             binding.detailDescriptionView.setVisibility(View.GONE);
             binding.detailSelectDescriptionButton.setVisibility(View.GONE);
@@ -135,7 +136,7 @@ public abstract class BaseDescriptionFragment extends BaseFragment {
 
     private void disableDescriptionSelection() {
         // show description content again, otherwise some links are not clickable
-        final Description description = getDescription();
+        final var description = getDescription().orElse(Description.EMPTY_DESCRIPTION);
         if (!description.equals(Description.EMPTY_DESCRIPTION)) {
             TextLinkifier.fromDescription(binding.detailDescriptionView,
                     description, HtmlCompat.FROM_HTML_MODE_LEGACY,

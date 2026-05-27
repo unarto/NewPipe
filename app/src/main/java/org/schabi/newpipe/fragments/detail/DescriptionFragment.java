@@ -19,6 +19,7 @@ import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.util.Localization;
 
 import java.util.List;
+import java.util.Optional;
 
 public class DescriptionFragment extends BaseDescriptionFragment {
 
@@ -36,9 +37,8 @@ public class DescriptionFragment extends BaseDescriptionFragment {
 
     @NonNull
     @Override
-    protected Description getDescription() {
-        final var description = streamInfo.getDescription();
-        return description != null ? description : Description.EMPTY_DESCRIPTION;
+    protected Optional<Description> getDescription() {
+        return Optional.ofNullable(streamInfo.getDescription());
     }
 
     @NonNull
