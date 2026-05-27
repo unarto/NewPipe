@@ -44,8 +44,8 @@ public class ChannelAboutFragment extends BaseDescriptionFragment {
     @NonNull
     @Override
     protected Optional<Description> getDescription() {
-        final var description = Description.of(channelInfo.getDescription(), Description.Type.PLAIN_TEXT);
-        return Optional.of(description);
+        final String description = channelInfo.getDescription();
+        return Optional.of(Description.of(description, Description.Type.PLAIN_TEXT));
     }
 
     @NonNull
