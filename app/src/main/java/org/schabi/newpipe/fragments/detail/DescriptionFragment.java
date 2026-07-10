@@ -8,7 +8,6 @@ import android.view.View;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.evernote.android.state.State;
@@ -20,6 +19,7 @@ import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.util.Localization;
 
 import java.util.List;
+import java.util.Optional;
 
 public class DescriptionFragment extends BaseDescriptionFragment {
 
@@ -35,10 +35,10 @@ public class DescriptionFragment extends BaseDescriptionFragment {
     }
 
 
-    @Nullable
+    @NonNull
     @Override
-    protected Description getDescription() {
-        return streamInfo.getDescription();
+    protected Optional<Description> getDescription() {
+        return Optional.ofNullable(streamInfo.getDescription());
     }
 
     @NonNull

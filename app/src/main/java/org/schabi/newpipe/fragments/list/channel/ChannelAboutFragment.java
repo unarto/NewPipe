@@ -21,6 +21,7 @@ import org.schabi.newpipe.util.DeviceUtils;
 import org.schabi.newpipe.util.Localization;
 
 import java.util.List;
+import java.util.Optional;
 
 public class ChannelAboutFragment extends BaseDescriptionFragment {
     @State
@@ -40,10 +41,11 @@ public class ChannelAboutFragment extends BaseDescriptionFragment {
         binding.constraintLayout.setPadding(0, DeviceUtils.dpToPx(8, requireContext()), 0, 0);
     }
 
-    @Nullable
+    @NonNull
     @Override
-    protected Description getDescription() {
-        return new Description(channelInfo.getDescription(), Description.PLAIN_TEXT);
+    protected Optional<Description> getDescription() {
+        final String description = channelInfo.getDescription();
+        return Optional.of(Description.of(description, Description.Type.PLAIN_TEXT));
     }
 
     @NonNull
