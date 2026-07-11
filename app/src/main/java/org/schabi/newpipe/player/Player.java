@@ -634,6 +634,15 @@ public final class Player implements PlaybackListener, Listener {
         simpleExoPlayer.setWakeMode(C.WAKE_MODE_NETWORK);
         simpleExoPlayer.setHandleAudioBecomingNoisy(true);
 
+        // Enable automatic audio focus management - let Android handle ducking automatically
+        simpleExoPlayer.setAudioAttributes(
+            new com.google.android.exoplayer2.audio.AudioAttributes.Builder()
+                .setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                .build(),
+            true  // handleAudioFocus = true for automatic management
+        );
+
         audioReactor = new AudioReactor(context, simpleExoPlayer);
 
         registerBroadcastReceiver();
@@ -1173,10 +1182,6 @@ public final class Player implements PlaybackListener, Listener {
         }
 
         UIs.call(PlayerUi::onPrepared);
-
-        if (playWhenReady && !isMuted()) {
-            audioReactor.requestAudioFocus();
-        }
     }
 
     private void onBlocked() {
@@ -1323,10 +1328,32 @@ public final class Player implements PlaybackListener, Listener {
 
     public void toggleMute() {
         final boolean wasMuted = isMuted();
+        final boolean wasPlaying = simpleExoPlayer.isPlaying();
+        Log.d(TAG, "toggleMute: wasMuted=" + wasMuted + ", wasPlaying=" + wasPlaying);
         simpleExoPlayer.setVolume(wasMuted ? 1 : 0);
         if (wasMuted) {
-            audioReactor.requestAudioFocus();
+            Log.d(TAG, "toggleMute: enabling audio focus, willPlay=" + wasPlaying);
+            simpleExoPlayer.setAudioAttributes(
+                new com.google.android.exoplayer2.audio.AudioAttributes.Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                    .build(),
+                true  // handleAudioFocus = true - ExoPlayer handles focus automatically
+            );
+            if (wasPlaying) {
+                Log.d(TAG, "toggleMute: calling play(), isPlaying=" + simpleExoPlayer.isPlaying());
+                simpleExoPlayer.play();
+                Log.d(TAG, "toggleMute: after play(), isPlaying=" + simpleExoPlayer.isPlaying());
+            }
         } else {
+            Log.d(TAG, "toggleMute: disabling audio focus, abandoning focus");
+            simpleExoPlayer.setAudioAttributes(
+                new com.google.android.exoplayer2.audio.AudioAttributes.Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                    .build(),
+                false  // handleAudioFocus = false
+            );
             audioReactor.abandonAudioFocus();
         }
         UIs.call(playerUi -> playerUi.onMuteUnmuteChanged(!wasMuted));
@@ -1740,10 +1767,6 @@ public final class Player implements PlaybackListener, Listener {
             return;
         }
 
-        if (!isMuted()) {
-            audioReactor.requestAudioFocus();
-        }
-
         if (currentState == STATE_COMPLETED) {
             if (playQueue.getIndex() == 0) {
                 seekToDefault();
@@ -1771,7 +1794,6 @@ public final class Player implements PlaybackListener, Listener {
             return;
         }
 
-        audioReactor.abandonAudioFocus();
         simpleExoPlayer.pause();
         saveStreamProgressState();
     }
