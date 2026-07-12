@@ -1,0 +1,112 @@
+package org.schabi.newpipe.ui.components.common
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.RichTooltip
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults.rememberTooltipPositionProvider
+import androidx.compose.material3.rememberTooltipState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewWrapper
+import androidx.compose.ui.unit.dp
+import net.newpipe.app.preview.ThemePreviewProvider
+import org.schabi.newpipe.R
+import org.schabi.newpipe.ktx.findFragmentActivity
+import org.schabi.newpipe.player.PlayerType
+import org.schabi.newpipe.player.playqueue.PlayQueue
+import org.schabi.newpipe.util.NavigationHelper.playOnBackgroundPlayer
+import org.schabi.newpipe.util.NavigationHelper.playOnMainPlayer
+import org.schabi.newpipe.util.NavigationHelper.playOnPopupPlayer
+import org.schabi.newpipe.util.PermissionHelper
+
+@Composable
+fun PlayerOptions(queue: PlayQueue) {
+    val context = LocalContext.current
+    var option by rememberSaveable { mutableStateOf<PlayerType?>(null) }
+
+    LaunchedEffect(option) {
+        when (option) {
+            PlayerType.MAIN -> playOnMainPlayer(context.findFragmentActivity(), queue)
+            PlayerType.BACKGROUND -> playOnBackgroundPlayer(context, queue, true)
+            PlayerType.POPUP -> playOnPopupPlayer(context, queue, false)
+            else -> {}
+        }
+    }
+
+    PlayerOptions(
+        option = option,
+        onSelectOption = {
+            if (it != PlayerType.POPUP || PermissionHelper.checkSystemAlertWindowPermission(context)) {
+                option = it
+            }
+        }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PlayerOptions(
+    option: PlayerType?,
+    onSelectOption: (PlayerType) -> Unit
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = stringResource(R.string.player_options_label))
+
+        SingleChoiceSegmentedButtonRow {
+            PlayerType.entries.forEachIndexed { index, key ->
+                val tooltipState = rememberTooltipState()
+
+                TooltipBox(
+                    positionProvider = rememberTooltipPositionProvider(positioning = TooltipAnchorPosition.Above),
+                    tooltip = {
+                        RichTooltip {
+                            Text(text = stringResource(key.title))
+                        }
+                    },
+                    state = tooltipState
+                ) {
+                    SegmentedButton(
+                        selected = key == option,
+                        onClick = { onSelectOption(key) },
+                        shape = SegmentedButtonDefaults
+                            .itemShape(index = index, count = PlayerType.entries.size)
+                    ) {
+                        Icon(
+                            imageVector = key.icon,
+                            contentDescription = stringResource(key.title)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@PreviewWrapper(ThemePreviewProvider::class)
+@PreviewLightDark
+@Composable
+private fun PlayerOptionsPreview() {
+    PlayerOptions(
+        option = PlayerType.MAIN,
+        onSelectOption = {}
+    )
+}
