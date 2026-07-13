@@ -1,0 +1,5 @@
+• Minimale Android Version auf 6.0 angehoben
+• Fehler beim Importieren von Abonnements behoben
+• Mehrere Fehler beim Abspielen von Videoys behoben
+• Ein Fehler , der dsd Öffnen von Downloads verhindert hat, wurde behoben
+• Aktualisierte Übersetzungen
